@@ -5,6 +5,24 @@ on:
     branches: ["main"]
 
   workflow_dispatch:
+    inputs:
+      environments:
+        description: "Choose the environment to run the application"
+        required: true
+        default: "developmemt"
+        type: choice
+        options:
+          - development
+          - production
+      ports:
+        description: "Choose the port"
+        required: true
+        default: "8080"
+        type: choice
+        options:
+          - 8080
+          - 5000
+        
 
 jobs:
   node:
@@ -21,9 +39,9 @@ jobs:
 
       - name: Run the application
         run: |
-          node app.js & 
+          node app.js ${{ github.event.inputs.environments }} & 
           sleep 5
-          curl http://localhost:8080
-          curl http://localhost:8080/health
+          curl http://localhost:${{ github.event.inputs.ports }}
+          curl http://localhost:${{ github.event.inputs.ports }}/health
           pkill -f "node app.js"
           
