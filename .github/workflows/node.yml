@@ -8,7 +8,7 @@ on:
 
 jobs:
   node:
-    runs on: node-runner
+    runs-on: node-runner
 
     steps:
       - name: Checkout code
