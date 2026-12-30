@@ -2,7 +2,7 @@ name: Node Pipeline
 
 on:
   push:
-    branches: ["feature/Izathahamed"]
+    branches: ["main"]
 
   workflow_dispatch:
 
