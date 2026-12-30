@@ -27,7 +27,7 @@ on:
 jobs:
   node:
     runs-on: node-runner
-    environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }};
+    environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
   
 
     steps:
