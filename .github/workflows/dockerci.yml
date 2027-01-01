@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  sonarqube:
+  dockerci:
     runs-on: node-runner
 
     steps:
