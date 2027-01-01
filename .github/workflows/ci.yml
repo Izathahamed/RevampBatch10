@@ -1,0 +1,54 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  sonarqube:
+    runs-on: node-runner
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install unzip
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip
+    
+      - name: Sonarqube Analysis
+        uses: SonarSource/sonarqube-scan-action@v9
+        with:
+          args: >
+            -Dsonar.projectKey=NodeApplication
+            -Dsonar.sources=.
+            -Dsonar.host.url=${{ vars.SONAR_HOST_URL }}
+            -Dsonar.token=${{ secrets.SONAR_TOKEN }}
+            -Dsonar.qualitygate.wait=true
+
+  dockerci:
+    runs-on: node-runner
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+
+      - name: Build Docker Image
+        run: docker build -f Dockerfile.distroless -t distroless .
+
+      - name: Tag and push Docker Image
+        run: |
+          SHORT_SHA=${GITHUB_SHA::7}
+          docker tag distroless ${{ vars.DOCKERHUB_USERNAME }}/nodeapp1:$SHORT_SHA
+          docker push ${{ vars.DOCKERHUB_USERNAME }}/nodeapp1:$SHORT_SHA
